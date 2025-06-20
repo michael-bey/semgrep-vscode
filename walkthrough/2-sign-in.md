@@ -1,0 +1,17 @@
+<p align="center">
+  <img src="signin.png" width="100%" alt="Sign in to manage rules" />
+</p>
+
+Sign in to Semgrep Cloud Platform to:
+
+- get access to more than 500 Pro rules,
+- disable rules that are not a good fit,
+- and sync rules across your entire team.
+
+Setting up is easy, and it's absolutely free for small teams!
+
+[Sign up / Sign in at semgrep.dev](command:semgrep.login "Sign up / Sign in at semgrep.dev")
+
+**Enterprise customers**: If your organization uses a custom Semgrep domain (e.g., `yourcompany.semgrep.dev`), configure it first:
+
+[Configure Enterprise Domain](command:semgrep.configureDomain "Configure your custom Semgrep domain")

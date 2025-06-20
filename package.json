@@ -1,0 +1,358 @@
+{
+  "name": "semgrep",
+  "displayName": "Semgrep",
+  "description": "Security scans in a snap. Speedy SAST with a powerful rule registry for seamless detection and remediation of code vulnerabilities with each save.",
+  "version": "1.11.0",
+  "engines": {
+    "vscode": "^1.86.0"
+  },
+  "categories": [
+    "Linters"
+  ],
+  "keywords": [
+    "lint",
+    "linter",
+    "validation",
+    "check",
+    "semgrep"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "publisher": "Semgrep",
+  "repository": "https://github.com/semgrep/semgrep-vscode",
+  "icon": "semgrep-icon.png",
+  "galleryBanner": {
+    "color": "#ffffff",
+    "theme": "light"
+  },
+  "qna": "https://go.semgrep.dev/slack",
+  "main": "./out/main.js",
+  "contributes": {
+    "icons": {
+      "semgrep-icon": {
+        "description": "Semgrep Logo",
+        "default": {
+          "fontPath": "./semgrep-icon.woff",
+          "fontCharacter": "A"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "semgrep.scanWorkspace",
+        "title": "Semgrep: Scan changed files in workspace"
+      },
+      {
+        "command": "semgrep.scanWorkspaceFull",
+        "title": "Semgrep: Scan all files in workspace"
+      },
+      {
+        "command": "semgrep.login",
+        "title": "Semgrep: Sign in"
+      },
+      {
+        "command": "semgrep.logout",
+        "title": "Semgrep: Sign out"
+      },
+      {
+        "command": "semgrep.refreshRules",
+        "title": "Semgrep: Update rules"
+      },
+      {
+        "command": "semgrep.showAst",
+        "title": "Semgrep: Show AST"
+      },
+      {
+        "command": "semgrep.showAstNamed",
+        "title": "Semgrep: Show named AST",
+        "when": "semgrep.cli.minor >= 36 || config.semgrep.ignoreCliVersion"
+      },
+      {
+        "command": "semgrep.search",
+        "title": "Semgrep: Search by pattern",
+        "icon": "$(search-view-icon)",
+        "when": "semgrep.cli.minor >= 70 || config.semgrep.ignoreCliVersion"
+      },
+      {
+        "command": "semgrep.search.clear",
+        "title": "Semgrep Search: Clear",
+        "icon": "$(search-remove)",
+        "when": "semgrep.cli.minor >= 70 || config.semgrep.ignoreCliVersion"
+      },
+      {
+        "command": "semgrep.search.exportRule",
+        "title": "Semgrep Search: Export Rule",
+        "icon": "$(search-remove)",
+        "when": "semgrep.cli.minor >= 70 || config.semgrep.ignoreCliVersion"
+      },
+      {
+        "command": "semgrep.search.replace",
+        "title": "Semgrep Search: Semantic Replace",
+        "icon": "$(replace)",
+        "when": "semgrep.cli.minor >= 70 || config.semgrep.ignoreCliVersion"
+      },
+      {
+        "command": "semgrep.restartLanguageServer",
+        "title": "Semgrep: Restart Language Server"
+      },
+      {
+        "command": "semgrep.configureDomain",
+        "title": "Semgrep: Configure Enterprise Domain"
+      }
+    ],
+    "configuration": {
+      "title": "Semgrep",
+      "properties": {
+        "semgrep.trace.server": {
+          "scope": "window",
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Traces the communication between VS Code and the language server."
+        },
+        "semgrep.path": {
+          "description": "Path to the Semgrep executable. If none is set the extension will use the prepackaged version of Semgrep.",
+          "type": "string",
+          "default": ""
+        },
+        "semgrep.ignoreCliVersion": {
+          "type": "boolean",
+          "default": false,
+          "description": "Ignore CLI Version, and enable all extension features (Warning: this is mainly for extension development, and can break things if enabled!)"
+        },
+        "semgrep.scan.configuration": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Each item can be a YAML configuration file, directory of YAML files ending in .yml | .yaml, URL of a configuration file, or Semgrep registry entry name. Use \"auto\" to automatically obtain rules tailored to this project; your project URL will be used to log in to the Semgrep registry."
+        },
+        "semgrep.scan.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "List of files or directories to exclude."
+        },
+        "semgrep.scan.include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "List of files or directories to include."
+        },
+        "semgrep.scan.jobs": {
+          "type": "integer",
+          "default": 2,
+          "description": "Number of parallel jobs to run."
+        },
+        "semgrep.scan.maxMemory": {
+          "type": "integer",
+          "default": 0,
+          "description": "Maximum memory to use in megabytes."
+        },
+        "semgrep.scan.maxTargetBytes": {
+          "type": "integer",
+          "default": 1000000,
+          "description": "Maximum size of target in bytes to scan."
+        },
+        "semgrep.scan.timeout": {
+          "type": "integer",
+          "default": 30,
+          "description": "Maximum time to scan in seconds."
+        },
+        "semgrep.scan.timeoutThreshold": {
+          "type": "integer",
+          "default": 3,
+          "description": "Maximum number of rules that can timeout on a file before the file is skipped. If set to 0 will not have limit. Defaults to 3."
+        },
+        "semgrep.scan.onlyGitDirty": {
+          "type": "boolean",
+          "default": true,
+          "description": "Only scan lines changed since the last commit"
+        },
+        "semgrep.scan.pro_intrafile": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable intrafile scanning using the Semgrep Pro Engine (requires Pro Engine to be already installed)"
+        },
+        "semgrep.doHover": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable hovering for AST node viewing (requires restart)"
+        },
+        "semgrep.customDomain": {
+          "type": "string",
+          "default": "",
+          "pattern": "^$|^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\\.semgrep\\.dev$",
+          "description": "Custom Semgrep enterprise domain (e.g., 'yourcompany.semgrep.dev'). Leave empty to use the default semgrep.dev domain."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "semgrep-sidebar",
+          "title": "Semgrep",
+          "icon": "semgrep-icon-basic.png"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "semgrep.view.policy",
+        "contents": "Using Semgrep with your organization? \n[Sign in](command:semgrep.login)\n or [configure a local policy](command:workbench.action.openSettings?%22semgrep.scan.configuration%22) in the settings",
+        "when": "!semgrep.loggedIn && (config.semgrep.scan.configuration.length === 0)"
+      }
+    ],
+    "views": {
+      "semgrep-sidebar": [
+        {
+          "id": "semgrep.view.policy",
+          "name": "Policy Configuration"
+        },
+        {
+          "type": "webview",
+          "id": "semgrep.searchView",
+          "name": "Code Search"
+        },
+        {
+          "id": "semgrep.view.help",
+          "name": "Help and Feedback"
+        }
+      ]
+    },
+    "menus": {
+      "editor/context": [
+        {
+          "command": "semgrep.showAst",
+          "when": "editorTextFocus",
+          "group": "navigation"
+        },
+        {
+          "command": "semgrep.showAstNamed",
+          "when": "editorTextFocus",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "semgrep.login",
+          "when": "!semgrep.loggedIn"
+        },
+        {
+          "command": "semgrep.logout",
+          "when": "semgrep.loggedIn"
+        }
+      ]
+    },
+    "walkthroughs": [
+      {
+        "id": "semgrep.welcome",
+        "title": "Get started with Semgrep",
+        "description": "Make your code secure before you make that commit",
+        "steps": [
+          {
+            "id": "semgrep.welcome.getstarted",
+            "title": "Semgrep scans automatically",
+            "description": "Purpose-built for security engineers and developers.\n\n[Test how it works](command:semgrep.showDemoFile \"Open Semgrep test file\")",
+            "media": {
+              "markdown": "walkthrough/1-get-started.md"
+            },
+            "completionEvents": [
+              "onCommand:semgrep.showDemoFile"
+            ]
+          },
+          {
+            "id": "semgrep.welcome.signin",
+            "title": "Level up your security practice",
+            "description": "Take a simple step for Pro coverage.\n\n[Sign in to use Pro features](command:semgrep.login \"Sign in to Semgrep Cloud Platform\")",
+            "media": {
+              "markdown": "walkthrough/2-sign-in.md"
+            },
+            "completionEvents": [
+              "onContext:semgrep.loggedIn"
+            ]
+          },
+          {
+            "id": "semgrep.welcome.support",
+            "title": "Get support and give us feedback",
+            "description": "Join our active Slack community to get quick answers to your questions.\n\n[Join Semgrep Community Slack](https://go.semgrep.dev/slack \"Join Semgrep Community Slack\")",
+            "media": {
+              "markdown": "walkthrough/3-support.md"
+            },
+            "completionEvents": [
+              "onLink:https://github.com/semgrep/semgrep-vscode/issues",
+              "onLink:https://go.semgrep.dev/slack"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run esbuild-base -- --minify",
+    "esbuild-base": "node ./build.mjs",
+    "esbuild": "npm run esbuild-base -- --sourcemap",
+    "watch:esbuild": "npm run esbuild-base -- --sourcemap --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "lint": "eslint src --ext ts",
+    "test-compile": "tsc -p ./ && npm run esbuild",
+    "pretest": "npm run test-compile && npm run lint && cp -rf src/test/fixtures out/src/test",
+    "test": "node ./out/src/test/runTest.js",
+    "clean": "rm -rf ./out",
+    "install:all": "npm install"
+  },
+  "devDependencies": {
+    "@types/glob": "^7.1.3",
+    "@types/mocha": "^9.1.1",
+    "@types/node": "^14.0.27",
+    "@types/react": "^18.2.79",
+    "@types/react-dom": "^18.2.25",
+    "@types/semver": "^7.3.13",
+    "@types/tmp": "^0.2.3",
+    "@types/vscode": "1.86.0",
+    "@types/vscode-webview": "^1.57.0",
+    "@types/which": "^2.0.1",
+    "@typescript-eslint/eslint-plugin": "^3.8.0",
+    "@typescript-eslint/parser": "^3.8.0",
+    "@vitejs/plugin-react": "^1.0.7",
+    "@vscode/test-electron": "^2.3.8",
+    "esbuild": "^0.17.19",
+    "esbuild-css-modules-plugin": "^3.1.0",
+    "eslint": "^7.6.0",
+    "find-process": "^1.4.7",
+    "glob": "^7.1.6",
+    "mocha": "^9.1.4",
+    "tmp": "^0.2.1",
+    "typescript": "^4.7.4",
+    "typescript-plugin-css-modules": "^5.1.0"
+  },
+  "dependencies": {
+    "@sentry/esbuild-plugin": "^2.18.0",
+    "@sentry/node": "^8.7.0",
+    "@sentry/types": "^8.7.0",
+    "@types/node-fetch": "^2.5.7",
+    "@vscode/webview-ui-toolkit": "^1.4.0",
+    "lint-staged": "^13.0.3",
+    "node-fetch": "^2.6.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-icons": "^5.0.1",
+    "react-use": "^17.5.0",
+    "semver": "^7.5.0",
+    "temp-dir": "^3.0.0",
+    "vscode-jsonrpc": "^6.0.0",
+    "vscode-languageclient": "^8.0.1",
+    "vscode-languageserver": "^9.0.1",
+    "which": "^2.0.2"
+  }
+}
