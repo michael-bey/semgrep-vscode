@@ -321,7 +321,7 @@
     "eslint": "^7.6.0",
     "find-process": "^1.4.7",
     "glob": "^7.1.6",
-    "mocha": "^9.1.4",
+    "mocha": "^9.2.2",
     "tmp": "^0.2.1",
     "typescript": "^4.7.4",
     "typescript-plugin-css-modules": "^5.1.0"
